@@ -1,0 +1,19 @@
+# build artifacts
+build*/
+**/build*/
+
+# IDE
+.vscode/*.log
+.vscode/ipch/
+.vs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# CMake
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+compile_commands.json
