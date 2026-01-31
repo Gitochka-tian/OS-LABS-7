@@ -20,3 +20,5 @@ add_subdirectory(lab1_hello)
 add_subdirectory(lab2_process_runner)
 
 add_subdirectory(lab3_counter)
+
+add_subdirectory(lab4_temp_serial)
