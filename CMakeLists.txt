@@ -24,3 +24,5 @@ add_subdirectory(lab3_counter)
 add_subdirectory(lab4_temp_serial)
 
 add_subdirectory(lab5_temp_http)
+
+add_subdirectory(lab6_temp_gui)
