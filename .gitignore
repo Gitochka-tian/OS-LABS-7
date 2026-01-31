@@ -21,3 +21,14 @@ compile_commands.json
 # lab3 runtime artifacts
 *.log
 *.lock
+
+*.db
+
+# runtime artifacts
+*.log
+*.db
+*.lock
+
+# build dirs
+build_*/
+build*/

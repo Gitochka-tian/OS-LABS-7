@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Lab5 Temperature</title>
+</head>
+<body style="font-family: sans-serif;">
+  <h2>Температура (lab5)</h2>
+
+  <button onclick="refreshAll()">Обновить</button>
+
+  <h3>Текущая</h3>
+  <pre id="cur">...</pre>
+
+  <h3>Статистика за последние 60 минут</h3>
+  <pre id="st">...</pre>
+
+<script>
+async function refreshAll() {
+  const cur = await (await fetch('/current')).json();
+  document.getElementById('cur').innerText = JSON.stringify(cur, null, 2);
+
+  const now = Date.now();
+  const from = now - 60*60*1000;
+  const st = await (await fetch(`/stats?from_ms=${from}&to_ms=${now}`)).json();
+  document.getElementById('st').innerText = JSON.stringify(st, null, 2);
+}
+refreshAll();
+</script>
+</body>
+</html>
