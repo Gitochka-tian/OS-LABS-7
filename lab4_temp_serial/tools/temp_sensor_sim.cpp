@@ -90,7 +90,7 @@ int main(int argc, char** argv) {
 #endif
         double hour = (double)tmv.tm_hour + (double)tmv.tm_min/60.0 + (double)tmv.tm_sec/3600.0;
         double phase = (hour - 15.0) / 24.0;                 // peak at 15:00
-        double daily = std::sin(2.0 * M_PI * phase);
+        double daily = std::sin(2.0 * 3.14159265358979323846 * phase);
 
         // drift update
         drift += drift_step * n01(rng);
