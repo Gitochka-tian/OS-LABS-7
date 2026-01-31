@@ -32,3 +32,12 @@ compile_commands.json
 # build dirs
 build_*/
 build*/
+
+# runtime/binaries
+build_win/
+build_linux/
+build_*/
+*.log
+*.lock
+*.db
+lab5.db
