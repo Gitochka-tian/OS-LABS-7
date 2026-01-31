@@ -1,6 +1,5 @@
 #include "db.h"
 #include <sqlite3.h>
-#include <cstdio>
 
 bool Db::open(const std::string& path) {
     close();
@@ -61,4 +60,40 @@ bool Db::stats(int64_t from_ms, int64_t to_ms, double& avg, double& mn, double& 
     }
     sqlite3_finalize(st);
     return false;
+}
+
+bool Db::samples(int64_t from_ms, int64_t to_ms, int limit,
+                 std::vector<int64_t>& out_ts,
+                 std::vector<double>& out_temp) {
+    out_ts.clear();
+    out_temp.clear();
+    if (limit <= 0) limit = 600;
+
+    const char* sql =
+        "SELECT ts_ms, value FROM temperature "
+        "WHERE ts_ms BETWEEN ? AND ? "
+        "ORDER BY ts_ms ASC "
+        "LIMIT ?;";
+
+    sqlite3_stmt* st = nullptr;
+    if (sqlite3_prepare_v2((sqlite3*)db_, sql, -1, &st, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int64(st, 1, from_ms);
+    sqlite3_bind_int64(st, 2, to_ms);
+    sqlite3_bind_int(st, 3, limit);
+
+    while (true) {
+        int rc = sqlite3_step(st);
+        if (rc == SQLITE_ROW) {
+            out_ts.push_back(sqlite3_column_int64(st, 0));
+            out_temp.push_back(sqlite3_column_double(st, 1));
+        } else if (rc == SQLITE_DONE) {
+            break;
+        } else {
+            sqlite3_finalize(st);
+            return false;
+        }
+    }
+
+    sqlite3_finalize(st);
+    return true;
 }

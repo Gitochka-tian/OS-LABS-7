@@ -1,30 +1,98 @@
 <!doctype html>
-<html>
+<html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <title>Lab5 Temperature</title>
+<meta charset="utf-8">
+<title>Lab5 Temperature</title>
+<style>
+body { font-family: sans-serif; margin: 20px; }
+button { padding: 6px 12px; }
+.card { border: 1px solid #ccc; border-radius: 8px; padding: 12px; margin-bottom: 20px; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #ccc; padding: 6px 10px; }
+canvas { border: 1px solid #ccc; }
+.small { color: #666; font-size: 0.9em; }
+</style>
 </head>
-<body style="font-family: sans-serif;">
-  <h2>Температура (lab5)</h2>
+<body>
 
-  <button onclick="refreshAll()">Обновить</button>
+<h2>Температура (lab5)</h2>
+<button onclick="refreshAll()">Обновить</button>
+<span class="small" id="ts"></span>
 
-  <h3>Текущая</h3>
-  <pre id="cur">...</pre>
+<div class="card">
+<h3>Текущая</h3>
+<pre id="cur">...</pre>
+</div>
 
-  <h3>Статистика за последние 60 минут</h3>
-  <pre id="st">...</pre>
+<div class="card">
+<h3>Статистика за последние 60 минут</h3>
+<table>
+<tr><td>Количество</td><td id="n">-</td></tr>
+<tr><td>Средняя</td><td id="avg">-</td></tr>
+<tr><td>Минимум</td><td id="min">-</td></tr>
+<tr><td>Максимум</td><td id="max">-</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>График температуры (последний час)</h3>
+<canvas id="chart" width="800" height="300"></canvas>
+</div>
 
 <script>
-async function refreshAll() {
-  const cur = await (await fetch('/current')).json();
-  document.getElementById('cur').innerText = JSON.stringify(cur, null, 2);
-
-  const now = Date.now();
-  const from = now - 60*60*1000;
-  const st = await (await fetch(`/stats?from_ms=${from}&to_ms=${now}`)).json();
-  document.getElementById('st').innerText = JSON.stringify(st, null, 2);
+function fmt(x) {
+  return (x === null || x === undefined) ? "-" : x.toFixed(2);
 }
+
+async function refreshAll() {
+  const now = Date.now();
+  document.getElementById("ts").innerText = " now_ms=" + now;
+
+  // current
+  const cur = await (await fetch("/current")).json();
+  document.getElementById("cur").innerText =
+    "ts_ms=" + cur.ts_ms + "\nT=" + cur.temperature + " °C";
+
+  // stats
+  const from = now - 3600000;
+  const stats = await (await fetch(`/stats?from_ms=${from}&to_ms=${now}`)).json();
+  document.getElementById("n").innerText   = stats.n;
+  document.getElementById("avg").innerText = fmt(stats.avg);
+  document.getElementById("min").innerText = fmt(stats.min);
+  document.getElementById("max").innerText = fmt(stats.max);
+
+  // samples
+  const data = await (await fetch(`/samples?from_ms=${from}&to_ms=${now}&limit=400`)).json();
+  drawChart(data.points);
+}
+
+function drawChart(points) {
+  const c = document.getElementById("chart");
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0,0,c.width,c.height);
+
+  if (!points || points.length === 0) return;
+
+  let minT = points[0][1], maxT = points[0][1];
+  for (const p of points) {
+    minT = Math.min(minT, p[1]);
+    maxT = Math.max(maxT, p[1]);
+  }
+  if (minT === maxT) maxT += 1;
+
+  ctx.beginPath();
+  ctx.strokeStyle = "blue";
+
+  points.forEach((p,i) => {
+    const x = i * (c.width / (points.length-1));
+    const y = c.height - (p[1]-minT)/(maxT-minT)*c.height;
+    if (i === 0) ctx.moveTo(x,y);
+    else ctx.lineTo(x,y);
+  });
+
+  ctx.stroke();
+}
+
 refreshAll();
 </script>
 </body>
